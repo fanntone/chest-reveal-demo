@@ -57,7 +57,7 @@ h2 { font-size: 14px; color: #9aa0b4; font-weight: 700; margin: 22px 0 8px; lett
 }
 .chips button[aria-pressed="true"] { background: var(--c, #c9cde0); color: #14151a; }
 .chips button:disabled { opacity: .4; cursor: default; }
-.row { display: flex; align-items: center; gap: 18px; margin-top: 24px; }
+.row { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
 .primary {
   font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; padding: 12px 44px; border: 0; border-radius: 14px;
   color: #201400; background: linear-gradient(180deg, #ffe07a, #ffb11f); box-shadow: 0 6px 0 #b86f00;
@@ -83,19 +83,28 @@ code { font-family: Consolas, "SF Mono", monospace; }
 
   <aside>
     <h1>開箱動畫 Demo</h1>
-    <p class="lead">點擊寶箱或按「開箱」。寶箱會先自己震動、騰空旋轉，落地後炸開，商品從光柱中升起；外框的微光顏色代表稀有度。</p>
-
-    <h2>風格</h2>
-    <div class="chips" id="themes"></div>
-
-    <h2>這一抽的稀有度</h2>
-    <div class="chips" id="rarities"></div>
-    <p class="note">「隨機」依示範機率抽：N 50%、R 28%、SR 14%、SSR 6%、UR 2%。</p>
+    <p class="lead">點擊寶箱或按「開箱」。背景、寶箱造型、配色、外框可以任意搭配；外框與燈光的顏色代表稀有度。</p>
 
     <div class="row">
       <button id="open" type="button" class="primary">開箱</button>
       <label class="toggle"><input type="checkbox" id="sound" checked> 音效</label>
     </div>
+
+    <h2>背景</h2>
+    <div class="chips" id="scenes"></div>
+
+    <h2>寶箱造型</h2>
+    <div class="chips" id="shapes"></div>
+
+    <h2>寶箱配色</h2>
+    <div class="chips" id="palettes"></div>
+
+    <h2>商品外框</h2>
+    <div class="chips" id="frames"></div>
+
+    <h2>這一抽的稀有度</h2>
+    <div class="chips" id="rarities"></div>
+    <p class="note">「隨機」依示範機率抽：N 50%、R 28%、SR 14%、SSR 6%、UR 2%。</p>
 
     <pre id="selftest" hidden></pre>
   </aside>
