@@ -133,8 +133,8 @@ code { font-family: Consolas, "SF Mono", monospace; }
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .55) 44%, rgba(255, 140, 230, .35) 50%,
     rgba(120, 230, 255, .35) 56%, transparent 68%);
-  background-size: 260% 260%; mix-blend-mode: overlay;
-  animation: po-holo 2.6s linear infinite;
+  background-size: 260% 260%; background-repeat: no-repeat; mix-blend-mode: overlay;   /* 不重複：一次只有一道光帶 */
+  animation: po-holo 2.6s ease-in-out infinite;
 }
 .r-UR .po-holo, .r-SSR .po-holo { mix-blend-mode: color-dodge; opacity: .7; }
 .r-UR .po-front { box-shadow: 0 0 6cqw rgba(255, 198, 26, .55), 0 2.5cqw 7cqw rgba(0, 0, 0, .28); }
@@ -153,6 +153,9 @@ code { font-family: Consolas, "SF Mono", monospace; }
 }
 .po-back-emblem span { font-size: 26cqw; line-height: 1; color: #cfd4dc; }
 .po-back-title { margin-top: 7cqw; font: 900 10cqw/1 system-ui, sans-serif; letter-spacing: .22em; color: #d7dbe2; }
+/* 客戶自己的卡背圖（backImage）：整面鋪滿，內建的徽記與字樣隱藏 */
+.po-root.has-back .po-back { background: var(--po-back-img) center / cover no-repeat; }
+.po-root.has-back .po-back > * { display: none; }
 .po-card.down .po-front { transform: rotateY(180deg); }
 .po-card.down .po-back { transform: rotateY(0deg); }
 
@@ -178,6 +181,10 @@ code { font-family: Consolas, "SF Mono", monospace; }
   border: .35cqh solid rgba(215, 220, 230, .55);
   clip-path: polygon(10% 0, 90% 0, 100% 6%, 100% 94%, 90% 100%, 10% 100%, 0 94%, 0 6%);
 }
+/* 客戶自己的卡包封面（coverImage）：一張 2:3 的圖切成兩段，本體（下方 88%）與封口（上方 13.5%）各取對應的位置，撕開時圖案連續 */
+.po-root.has-cover .po-pack-body { background: var(--po-cover) center bottom / 100% calc(100% / .88) no-repeat; }
+.po-root.has-cover .po-pack-top { background: var(--po-cover) center top / 100% calc(100% / .135) no-repeat; }
+.po-root.has-cover :is(.po-pack-inner, .po-pack-label, .po-pack-logo) { display: none; }
 .po-pack-cards { position: absolute; left: 4%; right: 4%; top: 0; height: 5%; opacity: 0; transition: opacity .15s; }
 .po-pack.torn .po-pack-cards { opacity: 1; }
 .po-pack-cards i {
@@ -318,7 +325,8 @@ code { font-family: Consolas, "SF Mono", monospace; }
 .po-cell .po-card { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 5 / 7; }
 .po-cell-name { margin-top: .8cqh; text-align: center; font-size: 3.2cqw; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@keyframes po-holo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+/* 光帶從卡面左外掃到右外，掃完停一下再來；頭尾都在卡面外，循環重來時看不出跳接 */
+@keyframes po-holo { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
 @keyframes po-spin { to { transform: rotate(360deg); } }
 @keyframes po-hue { to { filter: hue-rotate(360deg); } }
 @keyframes po-float {
