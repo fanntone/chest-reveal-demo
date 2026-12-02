@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>寶箱開箱動畫</title>
+<title>開箱動畫</title>
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -67,11 +67,252 @@ h2 { font-size: 14px; color: #9aa0b4; font-weight: 700; margin: 22px 0 8px; lett
 .toggle { font-size: 14px; color: #b9bdcc; cursor: pointer; }
 pre { background: #15171f; border: 1px solid #262936; border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; margin: 0; }
 code { font-family: Consolas, "SF Mono", monospace; }
+
+/* 卡包開場：疊在 3D 畫面上方，內容由 pack-opening.js 產生 */
+#pack-stage { position: absolute; inset: 0; z-index: 1; }
+#pack-stage[hidden] { display: none; }
+
+/* 卡包開卡動畫的樣式。尺寸都相對於容器（cq 單位），容器多大動畫就多大。 */
+
+.po-root {
+  position: absolute; inset: 0; overflow: hidden;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 45%, #fbfbfc 0%, #ececef 70%, #dcdce1 100%);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer;
+  /* 卡片與卡包尺寸（cw/ch = 卡，pw/ph = 卡包） */
+  --cw: min(60cqw, 41cqh); --ch: calc(var(--cw) * 1.4);
+  --pw: min(66cqw, 41cqh); --ph: calc(var(--pw) * 1.5);
+}
+
+/* ---------------- 卡片 ---------------- */
+.po-card {
+  position: absolute;
+  left: calc(50% - var(--cw) / 2); top: calc(50% - var(--ch) / 2);
+  width: var(--cw); height: var(--ch);
+  transform-style: preserve-3d;
+  container-type: inline-size;     /* 卡片內部用 cqw = 相對卡寬 */
+}
+.po-face {
+  position: absolute; inset: 0; overflow: hidden;
+  border-radius: 4.5cqw;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  opacity: var(--op, 1);
+}
+.po-front {
+  background: linear-gradient(150deg, var(--rl) 0%, var(--rc) 42%, var(--rd) 100%);
+  box-shadow: 0 2.5cqw 7cqw rgba(0, 0, 0, .28), inset 0 0 0 .6cqw rgba(255, 255, 255, .35);
+}
+.po-front::before {   /* 內圈細框 */
+  content: ''; position: absolute; inset: 2cqw; border-radius: 3.2cqw;
+  border: .7cqw solid rgba(255, 255, 255, .7);
+}
+.po-art {
+  position: absolute; inset: 5cqw 5cqw 22cqw;
+  border-radius: 2.6cqw; overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef1f5 60%, #d9dee6 100%);
+  box-shadow: inset 0 0 0 .5cqw rgba(0, 0, 0, .08);
+  display: grid; place-items: center;
+}
+.po-art img { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 2cqw 2.5cqw rgba(0, 0, 0, .25)); }
+.po-badge {
+  position: absolute; top: 3cqw; right: 3cqw; z-index: 2;
+  padding: .6cqw 3cqw; border-radius: 2cqw;
+  font: 900 7.5cqw/1.2 system-ui, sans-serif; letter-spacing: .04em; color: #fff;
+  background: var(--rd); border: .7cqw solid var(--rl);
+  box-shadow: 0 0 3cqw var(--rc);
+}
+.po-name {
+  position: absolute; left: 5cqw; right: 5cqw; bottom: 6cqw; height: 12cqw;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 3cqw; border-radius: 2.2cqw;
+  background: rgba(10, 12, 18, .62); color: #fff;
+  font-size: 6.4cqw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.po-holo {   /* SR 以上：斜掃的亮面反光 */
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .55) 44%, rgba(255, 140, 230, .35) 50%,
+    rgba(120, 230, 255, .35) 56%, transparent 68%);
+  background-size: 260% 260%; mix-blend-mode: overlay;
+  animation: po-holo 2.6s linear infinite;
+}
+.r-UR .po-holo, .r-SSR .po-holo { mix-blend-mode: color-dodge; opacity: .7; }
+.r-UR .po-front { box-shadow: 0 0 6cqw rgba(255, 198, 26, .55), 0 2.5cqw 7cqw rgba(0, 0, 0, .28); }
+
+.po-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 50% 38%, #3b404c 0%, #15171d 58%, #07080a 100%);
+  border: 1.8cqw solid #23262d;
+  box-shadow: inset 0 0 0 .7cqw #8d939e, 0 2.5cqw 7cqw rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.po-back-emblem {
+  width: 46cqw; aspect-ratio: 1; border-radius: 50%;
+  border: 1.1cqw solid #a3a9b3; display: grid; place-items: center;
+  box-shadow: 0 0 4cqw rgba(200, 210, 230, .25), inset 0 0 4cqw rgba(200, 210, 230, .2);
+}
+.po-back-emblem span { font-size: 26cqw; line-height: 1; color: #cfd4dc; }
+.po-back-title { margin-top: 7cqw; font: 900 10cqw/1 system-ui, sans-serif; letter-spacing: .22em; color: #d7dbe2; }
+.po-card.down .po-front { transform: rotateY(180deg); }
+.po-card.down .po-back { transform: rotateY(0deg); }
+
+/* ---------------- 舞台與卡包 ---------------- */
+.po-stage { position: absolute; inset: 0; z-index: 2; }
+.po-deck { position: absolute; inset: 0; z-index: 2; }
+.po-packs { position: absolute; inset: 0; z-index: 3; transform-origin: 50% 62%; }
+.po-pack {
+  position: absolute;
+  left: calc(50% - var(--pw) / 2); top: calc(50% - var(--ph) / 2);
+  width: var(--pw); height: var(--ph);
+  perspective: 700px;
+  filter: drop-shadow(0 1.6cqh 2cqh rgba(0, 0, 0, .3));
+}
+.po-pack-body {
+  position: absolute; left: 0; right: 0; top: 12%; bottom: 0;
+  background:
+    linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .13) 32%, transparent 44%),
+    linear-gradient(160deg, #474b55 0%, #16171b 34%, #2d3036 56%, #0b0c0e 80%, #2a2c31 100%);
+}
+.po-pack-inner {
+  position: absolute; inset: 9% 7% 8%;
+  border: .35cqh solid rgba(215, 220, 230, .55);
+  clip-path: polygon(10% 0, 90% 0, 100% 6%, 100% 94%, 90% 100%, 10% 100%, 0 94%, 0 6%);
+}
+.po-pack-cards { position: absolute; left: 4%; right: 4%; top: 0; height: 5%; opacity: 0; transition: opacity .15s; }
+.po-pack.torn .po-pack-cards { opacity: 1; }
+.po-pack-cards i {
+  position: absolute; left: 0; right: 0; height: 28%;
+  background: linear-gradient(90deg, #a88b3c, #f6e4a6 30%, #fffaf0 50%, #f6e4a6 70%, #a88b3c);
+}
+.po-pack-cards i:nth-child(1) { top: 0; }
+.po-pack-cards i:nth-child(2) { top: 36%; left: 2%; right: 2%; }
+.po-pack-cards i:nth-child(3) { top: 72%; left: 4%; right: 4%; background: #f4f4f4; }
+.po-pack-label {
+  position: absolute; top: 10%; width: 100%; text-align: center;
+  font: 800 calc(var(--pw) * .068)/1 system-ui, sans-serif; letter-spacing: .12em; color: #ececee;
+}
+.po-pack-logo {
+  position: absolute; top: 27%; width: 100%;
+  display: flex; flex-direction: column; align-items: center; color: #f3f3f5;
+}
+.po-pack-star { font-size: calc(var(--pw) * .2); line-height: 1; color: #d8dce4; text-shadow: 0 0 1.4cqh rgba(255, 255, 255, .45); }
+.po-pack-logo b { font: italic 800 calc(var(--pw) * .16)/1.1 Georgia, "Times New Roman", serif; letter-spacing: .04em; }
+.po-pack-logo small {
+  margin-top: 1.2cqh; padding: .4cqh 1.6cqh; border: .2cqh solid rgba(230, 230, 235, .7);
+  font-size: calc(var(--pw) * .045); letter-spacing: .3em; color: #dcdce2;
+}
+.po-pack-top {
+  position: absolute; left: 0; right: 0; top: 0; height: 13.5%; z-index: 2;
+  transform-origin: 0% 100%;
+  background:
+    linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, .12) 30%, transparent 50%),
+    repeating-linear-gradient(180deg, #1a1b1f 0 .5cqh, #34363d .5cqh .8cqh);
+}
+.po-seam {
+  position: absolute; left: 1.5%; right: 1.5%; bottom: 0; height: .45cqh;
+  background: linear-gradient(90deg, #7c4dff, #e2b8ff, #7c4dff);
+  box-shadow: 0 0 1cqh #a66bff;
+}
+.po-streak {
+  position: absolute; left: -12%; width: 124%; top: 12.6%; height: .9cqh; z-index: 4;
+  border-radius: 1cqh; transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent 0%, rgba(120, 255, 240, .5) 55%, #8ffff2 85%, #ffffff 97%, transparent 100%);
+  box-shadow: 0 0 2cqh rgba(110, 255, 235, .8);
+}
+.po-flashline {
+  position: absolute; left: 0; right: 0; z-index: 5; height: .35cqh; opacity: 0; pointer-events: none;
+  top: calc(50% - var(--ph) / 2 + var(--ph) * .13);
+  background: linear-gradient(90deg, transparent, #c9ffb8 25%, #ffffff 50%, #c9ffb8 75%, transparent);
+  box-shadow: 0 0 1.4cqh #d9ffcc;
+}
+/* 這次有稀有卡：封口與卡緣變成彩虹光（預告） */
+.po-packs.rainbow .po-streak { background: linear-gradient(90deg, transparent, #ff4fd8 30%, #ffe14f 50%, #4fffa1 68%, #4fc3ff 84%, #fff 97%, transparent); }
+.po-packs.rainbow .po-pack-cards i {
+  background: linear-gradient(90deg, #ff4fd8, #ffe14f 25%, #4fffa1 50%, #4fc3ff 75%, #b44fff);
+  box-shadow: 0 0 1.6cqh rgba(255, 255, 255, .9), 0 0 3.5cqh rgba(180, 120, 255, .9);
+  animation: po-hue 1.2s linear infinite;
+}
+.po-packs.rainbow .po-pack-top { animation: po-glow 1.2s linear infinite; }
+
+/* ---------------- 稀有卡揭曉 ---------------- */
+.po-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; pointer-events: none; }
+.po-burst {
+  position: absolute; left: 50%; top: 50%; width: 170cqh; height: 170cqh; margin: -85cqh 0 0 -85cqh;
+  z-index: 1; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(circle, var(--rl, #fff) 0 9%, color-mix(in srgb, var(--rc, #fc0) 75%, transparent) 20%, transparent 46%),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc, #fc0) 60%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 52%);
+  mask: radial-gradient(circle, #000 18%, transparent 52%);
+}
+.po-space {
+  position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, #0b1030 0%, #03040a 70%);
+  perspective: 900px;   /* 要跟 pack-opening.js 裡的 P 一致 */
+}
+.po-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.po-nebula {
+  position: absolute; inset: -20%; opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(225, 240, 255, .95) 0%, rgba(110, 165, 255, .78) 16%,
+    rgba(45, 70, 180, .5) 38%, transparent 66%);
+}
+.po-rays {
+  position: absolute; inset: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 55%, rgba(255, 255, 255, .38) 0 2.5deg, transparent 2.5deg 12deg);
+  -webkit-mask: radial-gradient(circle at 50% 55%, #000 8%, transparent 52%);
+  mask: radial-gradient(circle at 50% 55%, #000 8%, transparent 52%);
+  animation: po-spin 7s linear infinite;
+}
+.po-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.po-world .po-card { left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); }
+.po-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* ---------------- 介面文字 ---------------- */
+.po-counter {
+  position: absolute; top: 3cqh; left: 0; right: 0; z-index: 4; text-align: center;
+  font: 600 1.9cqh/1 system-ui, sans-serif; letter-spacing: .08em; color: #50535a;
+  opacity: 0; transition: opacity .3s;
+}
+.po-hint {
+  position: absolute; bottom: 4.5cqh; left: 0; right: 0; z-index: 4; text-align: center;
+  font-size: 1.7cqh; color: #7a7d85; opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.po-counter.show, .po-hint.show { opacity: 1; }
+.po-skip {
+  position: absolute; top: 2.2cqh; right: 3cqw; z-index: 7;
+  padding: .7cqh 1.6cqh; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .12);
+  background: rgba(255, 255, 255, .8); color: #333; font: inherit; font-size: 1.6cqh; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.po-skip.show { opacity: 1; pointer-events: auto; }
+
+/* ---------------- 結果總覽 ---------------- */
+.po-results {
+  position: absolute; inset: 0; z-index: 8; display: none; overflow-y: auto; cursor: default;
+  background: #f3f3f6;
+}
+.po-results.show { display: block; }
+.po-results-head { padding: 3.5cqh 5cqw 2cqh; font-size: 2.1cqh; color: #333; }
+.po-results-head b { font-size: 2.8cqh; }
+.po-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw; padding: 0 4cqw 6cqh; }
+.po-cell .po-card { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 5 / 7; }
+.po-cell-name { margin-top: .8cqh; text-align: center; font-size: 3.2cqw; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@keyframes po-holo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes po-spin { to { transform: rotate(360deg); } }
+@keyframes po-hue { to { filter: hue-rotate(360deg); } }
+@keyframes po-glow {
+  0%, 100% { box-shadow: 0 0 2.5cqh rgba(255, 80, 220, .9); }
+  33% { box-shadow: 0 0 2.5cqh rgba(80, 255, 170, .9); }
+  66% { box-shadow: 0 0 2.5cqh rgba(80, 190, 255, .9); }
+}
 </style>
+
 </head>
 <body>
 <main>
   <div id="stage">
+    <div id="pack-stage" hidden></div>
     <div id="loading">載入中…</div>
     <div id="hint" hidden>點擊寶箱開啟</div>
     <div id="result" hidden>
@@ -83,13 +324,22 @@ code { font-family: Consolas, "SF Mono", monospace; }
 
   <aside>
     <h1>開箱動畫 Demo</h1>
-    <p class="lead">點擊寶箱或按「開箱」。背景、寶箱造型、配色、外框可以任意搭配；外框與燈光的顏色代表稀有度。</p>
+    <p class="lead" id="lead"></p>
 
     <div class="row">
       <button id="open" type="button" class="primary">開箱</button>
       <label class="toggle"><input type="checkbox" id="sound" checked> 音效</label>
     </div>
 
+    <h2>開場</h2>
+    <div class="chips" id="modes"></div>
+
+    <div id="pack-opts" hidden>
+    <h2>包數</h2>
+    <div class="chips" id="packcounts"></div>
+    </div>
+
+    <div id="chest-opts">
     <h2>背景</h2>
     <div class="chips" id="scenes"></div>
 
@@ -101,10 +351,11 @@ code { font-family: Consolas, "SF Mono", monospace; }
 
     <h2>商品外框</h2>
     <div class="chips" id="frames"></div>
+    </div>
 
-    <h2>這一抽的稀有度</h2>
+    <h2 id="rarity-title">這一抽的稀有度</h2>
     <div class="chips" id="rarities"></div>
-    <p class="note">「隨機」依示範機率抽：N 50%、R 28%、SR 14%、SSR 6%、UR 2%。</p>
+    <p class="note" id="rarity-note"></p>
 
     <pre id="selftest" hidden></pre>
   </aside>
