@@ -1,0 +1,142 @@
+{
+ "impact": {
+  "hit": 0.62,
+  "dur": 3.2
+ },
+ "stomp": {
+  "hit": 0.38,
+  "dur": 2.6
+ },
+ "boom": {
+  "hit": 0.02,
+  "dur": 4.4
+ },
+ "shatter": {
+  "hit": 0,
+  "dur": 2.6
+ },
+ "swell": {
+  "hit": 2.16,
+  "dur": 4.6
+ },
+ "riser": {
+  "hit": 2.52,
+  "dur": 2.58
+ },
+ "riserLong": {
+  "hit": 6.24,
+  "dur": 6.5
+ },
+ "heart": {
+  "hit": 0.08,
+  "dur": 1.1
+ },
+ "shine": {
+  "hit": 0.38,
+  "dur": 4
+ },
+ "light": {
+  "hit": 1.62,
+  "dur": 6
+ },
+ "glitter": {
+  "hit": 0.22,
+  "dur": 4
+ },
+ "power": {
+  "hit": 0.7,
+  "dur": 2.25
+ },
+ "energy": {
+  "hit": 1.1,
+  "dur": 6.6
+ },
+ "rumble": {
+  "hit": 0.78,
+  "dur": 7
+ },
+ "crowdAmb": {
+  "hit": 0,
+  "dur": 12
+ },
+ "cheer": {
+  "hit": 0.3,
+  "dur": 8.2
+ },
+ "yell": {
+  "hit": 0.2,
+  "dur": 5.5
+ },
+ "joy": {
+  "hit": 0.3,
+  "dur": 8
+ },
+ "shutters": {
+  "hit": 0,
+  "dur": 4
+ },
+ "buzzer": {
+  "hit": 0.04,
+  "dur": 3
+ },
+ "ballHit": {
+  "hit": 0.05,
+  "dur": 0.38
+ },
+ "bat": {
+  "hit": 0.06,
+  "dur": 0.64
+ },
+ "bat2": {
+  "hit": 0.06,
+  "dur": 1.5
+ },
+ "mlbPre": {
+  "hit": 0,
+  "dur": 10.5
+ },
+ "mlbHit": {
+  "hit": 0.4,
+  "dur": 11
+ },
+ "whoosh": {
+  "hit": 1.06,
+  "dur": 1.33
+ },
+ "meteor": {
+  "hit": 0.32,
+  "dur": 3.5
+ },
+ "rocket": {
+  "hit": 0.68,
+  "dur": 4.3
+ },
+ "fireBig": {
+  "hit": 0.1,
+  "dur": 2
+ },
+ "fire": {
+  "hit": 0.64,
+  "dur": 3.19
+ },
+ "spaceHit": {
+  "hit": 0.06,
+  "dur": 4.5
+ },
+ "zap": {
+  "hit": 0.76,
+  "dur": 3.1
+ },
+ "bell": {
+  "hit": 0.02,
+  "dur": 4.6
+ },
+ "foilBoom": {
+  "hit": 0.14,
+  "dur": 1
+ },
+ "foilRip": {
+  "hit": 0.1,
+  "dur": 0.7
+ }
+}
